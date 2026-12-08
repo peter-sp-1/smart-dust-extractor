@@ -1,0 +1,5 @@
+# Everything for local development and CI: runtime + testing + plotting
+-r requirements.txt
+pytest
+httpx
+matplotlib

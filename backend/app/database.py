@@ -8,8 +8,12 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./dust.db")
-if DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+# Hosts hand out "postgres://" or "postgresql://" URLs. For the latter SQLAlchemy would pick
+# the older psycopg2 driver, but we install psycopg (v3), so name the driver explicitly.
+for _prefix in ("postgres://", "postgresql://"):
+    if DATABASE_URL.startswith(_prefix):
+        DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL[len(_prefix):]
+        break
 
 # SQLite insists on one thread per connection by default; FastAPI uses a thread pool.
 _connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}

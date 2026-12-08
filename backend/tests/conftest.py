@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 
 _tmp = tempfile.mkdtemp()
-os.environ["DATABASE_URL"] = f"sqlite:///{Path(_tmp, 'test.db').as_posix()}"
+# setdefault: CI sets DATABASE_URL to a real PostgreSQL service, locally we use a throw-away SQLite file
+os.environ.setdefault("DATABASE_URL", f"sqlite:///{Path(_tmp, 'test.db').as_posix()}")
 os.environ["FAKE_EXTRACTOR"] = "0"
 
 

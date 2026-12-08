@@ -35,9 +35,9 @@ A background "fake extractor" feeds simulated readings through the same ingestio
 |---|---|
 | Backend | Python, FastAPI, Pydantic, SQLAlchemy |
 | ML | scikit-learn (Random Forest regression, Isolation Forest), pandas, NumPy |
-| Database | SQLite (development), PostgreSQL (planned for deployment) |
+| Database | SQLite (development), PostgreSQL (tests in CI, deployment) |
 | Frontend | React, TypeScript, Vite, Recharts |
-| Testing | pytest |
+| Testing and DevOps | pytest, Docker, docker-compose, GitHub Actions |
 
 ## Machine learning
 
@@ -67,7 +67,7 @@ Requires Python 3.11+ and Node 20+.
 cd backend
 python -m venv .venv
 source .venv/Scripts/activate        # Windows (Git Bash). Mac/Linux: source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # runtime + test tools
 python -m app.ml.train               # trains and saves the models (1-2 minutes, run once)
 uvicorn app.main:app --reload        # API at http://127.0.0.1:8000, docs at /docs
 
@@ -86,6 +86,18 @@ The fake extractor starts automatically. A new simulated filter takes about 5 mi
 cd backend
 pytest
 ```
+
+### Docker (optional)
+
+```bash
+docker compose up --build            # PostgreSQL + API at http://localhost:8000
+```
+
+The backend image trains its own models while building, so nothing needs to be committed or copied in. The frontend still runs with `npm run dev`.
+
+### Continuous integration
+
+Every push runs three GitHub Actions jobs: backend tests against a real PostgreSQL (models are trained first), a type-checked frontend build, and a Docker image build.
 
 ### Configuration
 
@@ -159,8 +171,6 @@ frontend/
 
 ## Roadmap
 
-- Docker and docker-compose with PostgreSQL
-- CI with GitHub Actions (train models, run tests)
 - Deployment: backend on Render, frontend on Vercel
 - Alert history table, API keys for devices, database migrations (Alembic)
 - Extractor selector, and thresholds served by the API

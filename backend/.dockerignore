@@ -1,0 +1,14 @@
+# Keep the build context small and stop local files leaking into the image
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+dust.db
+tests/
+notebooks/
+*.png
+try_*.py
+explore_data.py
+# Local models are rebuilt inside the image (see Dockerfile)
+app/ml/models/*.joblib

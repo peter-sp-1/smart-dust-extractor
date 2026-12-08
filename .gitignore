@@ -1,0 +1,6 @@
+dust.db
+.venv/
+dust.db, 
+backend/app/ml/models/
+__pycache__/
+node_modules/
